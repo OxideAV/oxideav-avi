@@ -161,7 +161,7 @@ pub struct RgbQuad {
 /// up to `2 ^ biBitCount` `RGBQUAD` entries. The number of entries
 /// "actually used" is `biClrUsed`, and "if the biClrUsed field is set
 /// to 0, the bitmap uses the maximum number of colors corresponding to
-/// the value of the [biBitCount] field" — i.e. `1 << biBitCount`.
+/// the value of the \[biBitCount\] field" — i.e. `1 << biBitCount`.
 ///
 /// `bit_count` is the BMIH `biBitCount`; `clr_used` is `biClrUsed`;
 /// `extradata` is the strf bytes following the 40-byte fixed header
@@ -1074,7 +1074,7 @@ pub fn write_waveformatextensible(
 /// id and let downstream dispatch decide). `bits_per_sample` is the
 /// `Samples.wValidBitsPerSample` — used to pick the right
 /// integer-PCM / float-PCM depth flavour the same way
-/// [`crate::demuxer::audio_codec_id_fallback`] does for legacy
+/// `crate::demuxer::audio_codec_id_fallback` does for legacy
 /// `WAVEFORMATEX`.
 ///
 /// The PCM family in particular folds the legacy

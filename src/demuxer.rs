@@ -8,7 +8,7 @@
 //! 3. Locate the `movi` LIST. Remember its start offset and size so we can
 //!    walk packet chunks lazily.
 //! 4. If an `idx1` top-level chunk is present, parse it into an in-memory
-//!    seek table (see [`IdxEntry`]).
+//!    seek table (see `IdxEntry`).
 //! 5. After the primary `RIFF AVI ` envelope, scan for additional
 //!    `RIFF AVIX` continuation segments and append each one's `movi`
 //!    LIST to the segment list (OpenDML 2.0 multi-RIFF carriage).
@@ -7278,7 +7278,7 @@ pub struct Idx1RecEntry {
     /// resolved with the same movi-relative vs file-absolute base
     /// detection as the per-stream seek table (idx1's `dwOffset` is
     /// ambiguous between the two conventions; see
-    /// [`build_idx_table`]'s probe).
+    /// `build_idx_table`'s probe).
     pub offset: u64,
     /// `dwSize` as recorded in idx1 — the `LIST` chunk's size-field
     /// value (the 4-byte `rec ` form-type FourCC plus the grouped
@@ -7411,7 +7411,7 @@ impl CsetChunk {
     /// little-endian `CSET` body (`code_page`, `country_code`,
     /// `language_code`, `dialect`). The `offset` field is layout
     /// metadata and is not part of the on-wire body. Round-trips with
-    /// [`Self::parse`] and the muxer's
+    /// `Self::parse` and the muxer's
     /// [`crate::muxer::AviMuxOptions::with_cset`] write path.
     pub fn to_bytes(&self) -> [u8; 8] {
         let mut out = [0u8; 8];
@@ -7916,7 +7916,7 @@ impl VprpVideoStandard {
 /// `AVI_INDEX_OF_CHUNKS` `bIndexType` and the `AVI_INDEX_2FIELD`
 /// `bIndexSubType` — they live in different header bytes, so the typed
 /// sub-type decoders ([`AviDemuxer::super_index_sub_type`] /
-/// [`AviDemuxer::std_index_sub_types`]) stay distinct from this.
+/// `AviDemuxer::std_index_sub_types`) stay distinct from this.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum AviIndexType {
@@ -8669,7 +8669,7 @@ impl AviDemuxer {
     /// Returns the FIRST string value associated with the `LIST INFO`
     /// FourCC `id` (e.g. `*b"INAM"` for title, `*b"IART"` for artist),
     /// or `None` when no matching entry was parsed. Mirrors the lookup
-    /// shape of [`AviMuxOptions::with_info`] so a muxer→demuxer
+    /// shape of [`AviMuxOptions::with_info`](crate::muxer::AviMuxOptions::with_info) so a muxer→demuxer
     /// round-trip can verify INFO entries written via the builder API
     /// without re-parsing the raw `metadata()` slice.
     ///
@@ -9543,7 +9543,7 @@ impl AviDemuxer {
     /// (`AVISTDINDEX`) `dwSize` delta high bit — the latter being the
     /// ONLY keyframe source for packets in `RIFF AVIX` continuation
     /// segments, which `idx1` does not cover. The value is exactly the
-    /// flag [`Demuxer::next_packet`](oxideav_core::Demuxer::next_packet)
+    /// flag [`Demuxer::next_packet`]
     /// stamps on the matching packet, so a caller can build a
     /// seek-point table without iterating the whole file.
     ///
@@ -9891,7 +9891,7 @@ impl AviDemuxer {
     /// `AVISTDINDEX_ENTRY.dwSize` is the byte length of the indexed
     /// data chunk. A constant-bit-rate audio stream (PCM / A-law /
     /// µ-law / IMA-ADPCM, per the AVI 1.0 sample-size invariant in
-    /// [`classify_audio_sample_size`]) stores a whole number of
+    /// `classify_audio_sample_size`) stores a whole number of
     /// `nBlockAlign` sample blocks per chunk, so a conformant index
     /// satisfies `dwSize % nBlockAlign == 0` for every entry. This
     /// method returns one [`BlockAlignViolation`] per entry that

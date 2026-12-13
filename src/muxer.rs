@@ -202,7 +202,7 @@ pub struct AviMuxOptions {
     /// a timecode stream's `02ix` mid-`movi` rather than only at
     /// segment tail. Entries already flushed inline are cleared from
     /// the per-track buffer, so the remaining tail (if any) still
-    /// flushes via [`AviMuxer::flush_ix_chunks`] at segment close.
+    /// flushes via `AviMuxer::flush_ix_chunks` at segment close.
     /// `packets_per_flush` < 1 disables the periodic flush
     /// (entries land at segment close like every other stream).
     /// Only meaningful for [`AviKind::OpenDml`]; ignored for
@@ -262,10 +262,10 @@ pub struct AviMuxOptions {
     /// emits them in file order.
     ///
     /// When set to `true` AND the file is in [`AviKind::OpenDml`]
-    /// mode, [`AviMuxer::write_trailer`] / [`AviMuxer::close_current_segment`]
+    /// mode, [`AviMuxer::write_trailer`] / `AviMuxer::close_current_segment`
     /// instead walks every primary-segment `ix##` entry that was
     /// recorded for any stream (snapshot taken before
-    /// [`AviMuxer::flush_ix_for_track`] clears the per-track buffer)
+    /// `AviMuxer::flush_ix_for_track` clears the per-track buffer)
     /// and emits one 16-B `idx1` entry per packet. Per AVI 1.0 + OpenDML
     /// 2.0 §"Index Locations": AVI 1.0-only readers (Windows Media
     /// Player on XP, ffplay's strict AVI 1.0 path) honour `idx1`
@@ -1140,7 +1140,7 @@ pub struct VprpConfig {
 /// signal-shape conventions of the file's broadcast standard — most
 /// notably NTSC, where the bottom field starts at line 285 (= 263 + 22),
 /// not at PAL's 335 (= 312 + 23). The shape mirrors
-/// [`oxideav_avi::demuxer::VprpFieldDesc`] field-for-field so a
+/// [`oxideav_avi::demuxer::VprpFieldDesc`](crate::demuxer::VprpFieldDesc) field-for-field so a
 /// re-mux of a parsed file can round-trip the signal-domain offsets.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct VprpFieldDescOverride {
@@ -4848,7 +4848,7 @@ impl AviMuxer {
     /// chunk lives alongside the stream's regular packets without
     /// being counted as one of them. Mirror of the demuxer's round-10
     /// C1 read path: `xxtx` chunks come back via
-    /// [`AviDemuxer::text_chunk_count`] and the
+    /// [`AviDemuxer::text_chunk_count`](crate::demuxer::AviDemuxer::text_chunk_count) and the
     /// `avi:text_chunk.<n>` metadata key.
     pub fn write_text_chunk(&mut self, stream_index: u32, data: &[u8]) -> Result<()> {
         self.write_sideband_chunk(stream_index, *b"tx", data)
@@ -4857,7 +4857,7 @@ impl AviMuxer {
     /// Emit a `NNpc` palette-change side-band chunk for `stream_index`
     /// (round-11 candidate 3). Mirror of [`Self::write_text_chunk`]
     /// using suffix `b"pc"` so the demuxer's `scan_idx1_for_suffix`
-    /// picks it up under [`AviDemuxer::palette_change_count`]. Per
+    /// picks it up under [`AviDemuxer::palette_change_count`](crate::demuxer::AviDemuxer::palette_change_count). Per
     /// the AVI 1.0 spec the body is a `BITMAPINFO`-style payload
     /// (1-byte `bFirstEntry`, 1-byte `bNumEntries`, 2-byte `wFlags`,
     /// then `bNumEntries * 4`-byte palette quads); this helper
