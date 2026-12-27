@@ -17,7 +17,7 @@ The default AVI 1.0 writer stops near 2 GiB. For larger files, opt into OpenDML 
 
 ```toml
 [dependencies]
-oxideav-core = "0.1"
+oxideav-core = "0.3"
 oxideav-avi = "0.0.11"
 ```
 
