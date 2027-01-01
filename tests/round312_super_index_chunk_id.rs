@@ -33,6 +33,10 @@ use oxideav_core::{
 
 use oxideav_avi::muxer::{AviKind, AviMuxOptions, RiffSegmentLimit, open_avi};
 
+#[path = "support/sink.rs"]
+mod sink;
+use sink::Sink;
+
 fn registry_with_magicyuv() -> CodecRegistry {
     let mut reg = CodecRegistry::new();
     let info = CodecInfo::new(CodecId::new("magicyuv")).tag(CodecTag::fourcc(b"M8RG"));
@@ -67,15 +71,13 @@ fn synthesize_payload(seed: u32, base_len: usize) -> Vec<u8> {
 }
 
 /// Write a 3-frame single-magicyuv-stream OpenDML AVI and return its
-/// final bytes (via a temp file, so the muxer's seek-back back-patches
-/// are flushed without downcasting the boxed `WriteSeek`).
+/// final bytes. Concurrent callers must never share a file.
 fn write_opendml_avi() -> Vec<u8> {
     let stream = magicyuv_stream(64, 64);
     let frames: Vec<Vec<u8>> = (0..3).map(|i| synthesize_payload(i + 5_000, 128)).collect();
 
-    let tmp = std::env::temp_dir().join("oxideav-avi-r312-superidx-chunkid-src.avi");
-    let f = std::fs::File::create(&tmp).unwrap();
-    let ws: Box<dyn WriteSeek> = Box::new(f);
+    let sink = Sink::default();
+    let ws: Box<dyn WriteSeek> = Box::new(sink.clone());
     let mut mux = open_avi(
         ws,
         std::slice::from_ref(&stream),
@@ -92,7 +94,7 @@ fn write_opendml_avi() -> Vec<u8> {
     }
     mux.write_trailer().unwrap();
     drop(mux);
-    std::fs::read(&tmp).unwrap()
+    sink.into_bytes()
 }
 
 /// Locate the first `indx` super-index chunk and return the file offset
@@ -188,10 +190,9 @@ fn avi10_file_has_no_super_index_chunk_id() {
     let payload = synthesize_payload(3_333, 64);
     let reg = registry_with_magicyuv();
 
-    let tmp = std::env::temp_dir().join("oxideav-avi-r312-avi10-no-superidx-chunkid.avi");
+    let sink = Sink::default();
     {
-        let f = std::fs::File::create(&tmp).unwrap();
-        let ws: Box<dyn WriteSeek> = Box::new(f);
+        let ws: Box<dyn WriteSeek> = Box::new(sink.clone());
         let mut mux = open_avi(
             ws,
             std::slice::from_ref(&stream),
@@ -207,7 +208,7 @@ fn avi10_file_has_no_super_index_chunk_id() {
         mux.write_trailer().unwrap();
     }
 
-    let rs: Box<dyn ReadSeek> = Box::new(std::fs::File::open(&tmp).unwrap());
+    let rs: Box<dyn ReadSeek> = Box::new(std::io::Cursor::new(sink.into_bytes()));
     let typed_dmx = oxideav_avi::demuxer::open_avi(rs, &reg).unwrap();
 
     assert_eq!(

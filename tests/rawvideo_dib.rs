@@ -5,7 +5,9 @@
 //! `BITMAPINFOHEADER` §biHeight / "Calculating Surface Stride").
 
 use std::io::Cursor;
-use std::sync::{Arc, Mutex};
+#[path = "support/sink.rs"]
+mod sink;
+use sink::Sink;
 
 use oxideav_avi::demuxer::open_avi as demux_open;
 use oxideav_avi::muxer::{AviKind, AviMuxOptions, open_avi};
@@ -13,22 +15,6 @@ use oxideav_core::{
     CodecId, CodecParameters, CodecRegistry, CodecTag, Demuxer, Muxer, Packet, PixelFormat,
     Rational, ReadSeek, StreamInfo, TimeBase, WriteSeek,
 };
-
-#[derive(Clone, Default)]
-struct Sink(Arc<Mutex<Cursor<Vec<u8>>>>);
-impl std::io::Write for Sink {
-    fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().write(b)
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-impl std::io::Seek for Sink {
-    fn seek(&mut self, p: std::io::SeekFrom) -> std::io::Result<u64> {
-        self.0.lock().unwrap().seek(p)
-    }
-}
 
 fn stream(codec: &str, fmt: Option<PixelFormat>, w: u32, h: u32) -> StreamInfo {
     let mut p = CodecParameters::video(CodecId::new(codec));
@@ -57,7 +43,8 @@ fn mux(s: &StreamInfo, opts: AviMuxOptions, frames: &[Vec<u8>]) -> Vec<u8> {
         m.write_packet(&p).unwrap();
     }
     m.write_trailer().unwrap();
-    sink.0.lock().unwrap().get_ref().clone()
+    drop(m);
+    sink.into_bytes()
 }
 
 fn demux(bytes: Vec<u8>) -> (StreamInfo, Vec<Vec<u8>>) {
